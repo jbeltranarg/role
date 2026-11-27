@@ -1,0 +1,17 @@
+# Entorno virtual de Python
+.venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Archivos que genera la instalación del paquete
+*.egg-info/
+build/
+dist/
+
+# Caché de pytest
+.pytest_cache/
+
+# Archivos del sistema
+Thumbs.db
