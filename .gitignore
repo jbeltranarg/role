@@ -13,5 +13,8 @@ dist/
 # Caché de pytest
 .pytest_cache/
 
+# Ajustes locales del editor (VS Code)
+.vscode/
+
 # Archivos del sistema
 Thumbs.db
