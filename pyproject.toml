@@ -1,0 +1,30 @@
+# Ficha del proyecto: qué es, qué Python necesita y de qué paquetes depende.
+
+[build-system]
+# Herramienta que sabe construir/instalar el paquete.
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engine"
+version = "0.1.0"
+description = "Motor de emparejamiento de ROLE (roleplays de ventas)"
+requires-python = ">=3.11"
+# Paquetes que el motor necesita para funcionar.
+dependencies = [
+    "ortools>=9.10",
+]
+
+[project.optional-dependencies]
+# Paquetes solo para desarrollar (no hacen falta para usar el motor).
+dev = [
+    "pytest>=8",
+]
+
+[tool.setuptools]
+# Solo la carpeta engine/ es el paquete (no docs/, tests/, notebooks/...).
+packages = ["engine"]
+
+[tool.pytest.ini_options]
+# pytest busca los tests en esta carpeta.
+testpaths = ["tests"]
