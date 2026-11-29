@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.4, 24 de noviembre de 2026.
+Versión 0.5, 29 de noviembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -79,6 +79,17 @@ marketplace donde buscas y reservas tú):
 - La disponibilidad se define en el registro y se puede cambiar cada semana.
   Si no se cambia, se mantiene.
 - Las cantidades por rol son **máximos**. Existe la opción "las máximas posibles".
+  - Antes de llegar al motor, "las máximas posibles" se convierte en números normales.
+    Primero se calcula `T`: cuántas sesiones de 1 hora caben en total en la disponibilidad
+    del usuario, sin solaparse (se cuenta bloque a bloque de casillas libres seguidas).
+    Después se reparte `T`: closer = el menor entre las monedas disponibles y `T // 2`;
+    lead = `T` menos el closer (si `T` es impar, la sesión sobrante va a lead).
+    Ejemplo con `T = 8`: con 10 monedas, 4 closer y 4 lead; con 3 monedas, 3 y 5;
+    con 0 monedas, 0 y 8.
+  - Como observador, "las máximas posibles" no se reparte: los observadores se asignan
+    después, con el tiempo que sobre (ver sección 13, etapa 2).
+  - Al pedir observar, la app avisa: "Observarás en el tiempo que te quede libre tras tus
+    sesiones como closer y lead".
 - Al elegir las cantidades, la app muestra un mensaje que anima a pedir el mismo número
   como closer que como lead, sin obligar.
 - Solo se pueden pedir sesiones como closer si el saldo es mayor que 0, y nunca más
@@ -196,6 +207,11 @@ Restricciones:
 - Sesiones observadas por `o` ≤ `o_o`.
 
 Objetivo: maximizar los observadores asignados.
+
+Los observadores solo usan el tiempo que sobra tras la etapa 1: observar es voluntario y
+de menor prioridad que practicar como closer o lead. Quien llena su horario con sesiones
+no tendrá hueco para observar. Si en las simulaciones quedan demasiadas sesiones sin
+observador pese a haberlo pedido, se estudiará calcular parejas y observadores a la vez.
 
 Sin límite de sesiones por día: el límite lo marcan la disponibilidad y la petición.
 
