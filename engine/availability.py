@@ -5,12 +5,15 @@ La casilla 0 es el lunes a las 00:00 (UTC). Por ejemplo, el lunes de 10:00
 a 12:00 son las casillas 40 a 47.
 """
 
+from collections.abc import Set
+
 SLOT_MINUTES = 15
 SESSION_MINUTES = 60
 SLOTS_PER_SESSION = SESSION_MINUTES // SLOT_MINUTES  # 4 casillas por sesión
+SLOTS_PER_WEEK = 7 * 24 * 60 // SLOT_MINUTES  # 672 casillas por semana
 
 
-def can_start(available: set[int], start: int) -> bool:
+def can_start(available: Set[int], start: int) -> bool:
     """Indica si cabe una sesión de 1 hora que empieza en la casilla `start`.
 
     Una sesión que empieza en `start` ocupa las casillas
@@ -19,7 +22,7 @@ def can_start(available: set[int], start: int) -> bool:
     return all(slot in available for slot in range(start, start + SLOTS_PER_SESSION))
 
 
-def max_sessions(available: set[int]) -> int:
+def max_sessions(available: Set[int]) -> int:
     """Calcula T: cuántas sesiones de 1 hora caben sin solaparse en la disponibilidad.
 
     Se agrupan las casillas libres en bloques de casillas seguidas. De cada bloque
