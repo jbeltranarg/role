@@ -1,6 +1,6 @@
 """Tests de la disponibilidad en casillas de 15 minutos."""
 
-from engine.availability import can_start
+from engine.availability import can_start, max_sessions
 
 
 def test_can_start_when_whole_hour_fits() -> None:
@@ -27,3 +27,32 @@ def test_cannot_start_with_gap_in_the_middle() -> None:
 
 def test_cannot_start_with_empty_availability() -> None:
     assert can_start(set(), 0) is False
+
+
+def test_max_sessions_empty() -> None:
+    assert max_sessions(set()) == 0
+
+
+def test_max_sessions_exact_block_of_one_hour() -> None:
+    assert max_sessions({40, 41, 42, 43}) == 1
+
+
+def test_max_sessions_block_of_seven_slots() -> None:
+    # 7 casillas seguidas = 1 h 45: solo cabe 1 hora entera.
+    assert max_sessions(set(range(60, 67))) == 1
+
+
+def test_max_sessions_two_separate_blocks() -> None:
+    # Bloque de 8 casillas (2 sesiones) y bloque de 7 casillas (1 sesión).
+    available = set(range(40, 48)) | set(range(60, 67))
+    assert max_sessions(available) == 3
+
+
+def test_max_sessions_scattered_slots_do_not_add_up() -> None:
+    # Cuatro casillas sueltas, no seguidas: no forman ninguna hora entera.
+    assert max_sessions({10, 12, 14, 16}) == 0
+
+
+def test_max_sessions_ignores_input_order() -> None:
+    # Un set no tiene orden: el resultado no debe depender de cómo se escribió.
+    assert max_sessions({43, 40, 42, 41}) == 1

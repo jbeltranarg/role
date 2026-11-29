@@ -17,3 +17,23 @@ def can_start(available: set[int], start: int) -> bool:
     start, start + 1, start + 2 y start + 3: las cuatro tienen que estar libres.
     """
     return all(slot in available for slot in range(start, start + SLOTS_PER_SESSION))
+
+
+def max_sessions(available: set[int]) -> int:
+    """Calcula T: cuántas sesiones de 1 hora caben sin solaparse en la disponibilidad.
+
+    Se agrupan las casillas libres en bloques de casillas seguidas. De cada bloque
+    caben (longitud // 4) sesiones; T es la suma de todos los bloques.
+    """
+    total = 0
+    run_length = 0  # longitud del bloque de casillas seguidas que estamos recorriendo
+    previous: int | None = None
+    for slot in sorted(available):
+        if previous is not None and slot == previous + 1:
+            run_length += 1  # la casilla continúa el bloque actual
+        else:
+            total += run_length // SLOTS_PER_SESSION  # el bloque anterior terminó
+            run_length = 1  # empieza un bloque nuevo
+        previous = slot
+    total += run_length // SLOTS_PER_SESSION  # el último bloque
+    return total
