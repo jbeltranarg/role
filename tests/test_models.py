@@ -11,7 +11,7 @@ def make_request(**changes: object) -> WeeklyRequest:
     """Crea una petición válida; `changes` sustituye los campos que se indiquen."""
     values: dict[str, object] = {
         "user_id": "ana",
-        "availability": frozenset(range(40, 48)),
+        "availability": frozenset(range(40, 56)),  # 16 casillas seguidas: T = 4
         "closer_max": 2,
         "lead_max": 2,
         "observer_max": 1,
@@ -66,12 +66,37 @@ def test_request_rejects_negative_maxima() -> None:
 
 
 def test_request_rejects_slots_outside_the_week() -> None:
-    with pytest.raises(ValueError):
-        make_request(availability=frozenset({-1}))
-    with pytest.raises(ValueError):
-        make_request(availability=frozenset({672}))
+    with pytest.raises(ValueError, match="entre 0 y 671"):
+        make_request(availability=frozenset({-1}), closer_max=0, lead_max=0)
+    with pytest.raises(ValueError, match="entre 0 y 671"):
+        make_request(availability=frozenset({672}), closer_max=0, lead_max=0)
 
 
 def test_request_accepts_first_and_last_slot_of_the_week() -> None:
-    request = make_request(availability=frozenset({0, 671}))
+    request = make_request(availability=frozenset({0, 671}), closer_max=0, lead_max=0)
     assert request.availability == frozenset({0, 671})
+
+
+def test_request_rejects_closer_plus_lead_above_available_sessions() -> None:
+    # Disponibilidad para 4 sesiones (T = 4): pedir 4 + 4 es imposible.
+    with pytest.raises(ValueError, match="supera"):
+        make_request(closer_max=4, lead_max=4)
+    with pytest.raises(ValueError, match="supera"):
+        make_request(closer_max=3, lead_max=2)
+
+
+def test_request_accepts_closer_plus_lead_equal_to_available_sessions() -> None:
+    assert make_request(closer_max=3, lead_max=1).closer_max == 3
+    assert make_request(closer_max=4, lead_max=0).lead_max == 0
+
+
+def test_request_does_not_count_observer_in_the_sum() -> None:
+    # T = 4 ya está lleno con closer + lead, pero observar se asigna aparte.
+    request = make_request(closer_max=2, lead_max=2, observer_max=10)
+    assert request.observer_max == 10
+
+
+def test_request_with_max_possible_skips_the_sum_check() -> None:
+    # Con "las máximas posibles" el reparto lo hace el motor, no hay suma que validar.
+    request = make_request(closer_max=None, lead_max=None)
+    assert request.closer_max is None

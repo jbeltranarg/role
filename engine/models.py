@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from engine.availability import SLOTS_PER_WEEK
+from engine.availability import SLOTS_PER_WEEK, max_sessions
 
 
 @dataclass(frozen=True)
@@ -20,6 +20,9 @@ class WeeklyRequest:
     `closer_max` y `lead_max` van juntos: o son ambos números, o ambos `None`
     (el usuario eligió "las máximas posibles" para closer y lead).
     `observer_max` es independiente: `None` también significa "las máximas posibles".
+
+    Si closer_max y lead_max son números, su suma no puede superar T (las sesiones
+    de 1 hora que caben en la disponibilidad). Las de observador no cuentan.
     """
 
     user_id: str
@@ -44,3 +47,10 @@ class WeeklyRequest:
                 raise ValueError(f"{name} no puede ser negativo")
         if any(slot < 0 or slot >= SLOTS_PER_WEEK for slot in self.availability):
             raise ValueError(f"las casillas deben estar entre 0 y {SLOTS_PER_WEEK - 1}")
+        if self.closer_max is not None and self.lead_max is not None:
+            total = max_sessions(self.availability)
+            if self.closer_max + self.lead_max > total:
+                raise ValueError(
+                    f"closer_max + lead_max ({self.closer_max + self.lead_max}) "
+                    f"supera las sesiones que caben en la disponibilidad ({total})"
+                )

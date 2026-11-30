@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.5, 29 de noviembre de 2026.
+Versión 0.6, 30 de noviembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -94,6 +94,13 @@ marketplace donde buscas y reservas tú):
   como closer que como lead, sin obligar.
 - Solo se pueden pedir sesiones como closer si el saldo es mayor que 0, y nunca más
   sesiones que monedas disponibles.
+- **La petición debe cuadrar con la disponibilidad:** las sesiones pedidas como closer más
+  las pedidas como lead no pueden superar `T` (las sesiones de 1 hora que caben en la
+  disponibilidad sin solaparse; ver "las máximas posibles" más abajo). La app avisa al
+  usuario al rellenar la petición y vuelve a comprobarlo si cambia la disponibilidad de
+  una petición guardada. El motor también lo comprueba y rechaza las peticiones
+  imposibles. Las sesiones como observador no cuentan en la suma. El tope por monedas se
+  aplica además en el motor, porque el saldo puede cambiar de una semana a otra.
 - **Producto de la semana:** el closer elige entre su ficha de producto propia, un
   producto concreto del catálogo o uno aleatorio del catálogo. Sea cual sea, es el mismo
   para todas sus sesiones de esa semana, como una semana de lanzamiento.
