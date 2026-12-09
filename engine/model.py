@@ -34,7 +34,9 @@ def build_model(
     2. Las sesiones de cada usuario como closer no superan `limits[user].closer`.
     3. Las sesiones de cada usuario como lead no superan `limits[user].lead`.
 
-    Todavía no hay objetivo: eso se añade en el paso siguiente.
+    Objetivo: maximizar el número total de sesiones. Cada sesión tiene un closer y un
+    lead, así que esto cubre a la vez las sesiones pedidas como closer y como lead.
+    La rotación y la equidad se añadirán más adelante.
     """
     model = cp_model.CpModel()
     variables = [
@@ -66,4 +68,36 @@ def build_model(
     for user_id, user_variables in as_lead.items():
         model.add(sum(user_variables) <= limits[user_id].lead)
 
+    model.maximize(sum(variables))
+
     return MatchingModel(model=model, sessions=list(sessions), variables=variables)
+
+
+def solve_matching(
+    sessions: Sequence[Session],
+    limits: Mapping[str, SessionLimits],
+    seed: int = 0,
+) -> list[Session]:
+    """Resuelve el modelo y devuelve las sesiones elegidas.
+
+    El resultado es repetible: con un solo hilo de cálculo y una semilla fija, el mismo
+    problema da siempre la misma solución, aunque haya varias igual de buenas.
+    """
+    if not sessions:
+        return []
+
+    matching = build_model(sessions, limits)
+    solver = cp_model.CpSolver()
+    solver.parameters.num_workers = 1  # un solo hilo: sin azar por el reparto de hilos
+    solver.parameters.random_seed = seed  # semilla fija: mismas decisiones en los empates
+    status = solver.solve(matching.model)
+
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        # No debería pasar: no hacer ninguna sesión siempre es una solución válida.
+        raise RuntimeError(f"el solver no encontró solución (estado {status})")
+
+    return [
+        session
+        for session, variable in zip(matching.sessions, matching.variables)
+        if solver.value(variable) == 1
+    ]
