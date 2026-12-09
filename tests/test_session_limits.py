@@ -9,10 +9,10 @@ def make_request(
     lead_max: int | None = 2,
     observer_max: int | None = 1,
 ) -> WeeklyRequest:
-    """Petición con disponibilidad para 4 sesiones (16 casillas seguidas: T = 4)."""
+    """Petición con disponibilidad para 4 sesiones (12 casillas seguidas: T = 4)."""
     return WeeklyRequest(
         user_id="ana",
-        availability=frozenset(range(40, 56)),
+        availability=frozenset(range(40, 52)),
         closer_max=closer_max,
         lead_max=lead_max,
         observer_max=observer_max,

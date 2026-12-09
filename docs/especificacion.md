@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.6, 30 de noviembre de 2026.
+Versión 0.7, 9 de diciembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -41,7 +41,7 @@ marketplace donde buscas y reservas tú):
 - Compartir el teléfono solo está disponible en grupos privados (ver sección 11).
 
 ## 5. Conceptos
-- **Sesión:** un roleplay de 1 hora entre un closer y un lead, con 0 o 1 observador.
+- **Sesión:** un roleplay de 45 minutos entre un closer y un lead, con 0 o 1 observador.
 - **Closer:** practica la venta. Paga 1 moneda por sesión.
 - **Lead:** interpreta al cliente siguiendo su ficha. Cobra 1 moneda por sesión.
 - **Observador:** asiste a la llamada sin ser visto y da feedback al closer al terminar.
@@ -80,7 +80,7 @@ marketplace donde buscas y reservas tú):
   Si no se cambia, se mantiene.
 - Las cantidades por rol son **máximos**. Existe la opción "las máximas posibles".
   - Antes de llegar al motor, "las máximas posibles" se convierte en números normales.
-    Primero se calcula `T`: cuántas sesiones de 1 hora caben en total en la disponibilidad
+    Primero se calcula `T`: cuántas sesiones de 45 minutos caben en total en la disponibilidad
     del usuario, sin solaparse (se cuenta bloque a bloque de casillas libres seguidas).
     Después se reparte `T`: closer = el menor entre las monedas disponibles y `T // 2`;
     lead = `T` menos el closer (si `T` es impar, la sesión sobrante va a lead).
@@ -95,7 +95,7 @@ marketplace donde buscas y reservas tú):
 - Solo se pueden pedir sesiones como closer si el saldo es mayor que 0, y nunca más
   sesiones que monedas disponibles.
 - **La petición debe cuadrar con la disponibilidad:** las sesiones pedidas como closer más
-  las pedidas como lead no pueden superar `T` (las sesiones de 1 hora que caben en la
+  las pedidas como lead no pueden superar `T` (las sesiones de 45 minutos que caben en la
   disponibilidad sin solaparse; ver "las máximas posibles" más abajo). La app avisa al
   usuario al rellenar la petición y vuelve a comprobarlo si cambia la disponibilidad de
   una petición guardada. El motor también lo comprueba y rechaza las peticiones
@@ -172,9 +172,10 @@ Implementación con OR-Tools, solver CP-SAT.
 
 ### Entradas
 - Usuarios del grupo con su zona horaria.
-- Disponibilidad, convertida a UTC. Las sesiones duran 1 hora, pero **no tienen que empezar
-  en punto**: pueden empezar a cualquier hora de una rejilla de 15 minutos (por ejemplo,
-  de 13:15 a 14:15), siempre que la hora completa quepa en la disponibilidad de ambos.
+- Disponibilidad, convertida a UTC. Las sesiones duran 45 minutos (3 casillas de 15), pero
+  **no tienen que empezar en punto**: pueden empezar a cualquier hora de una rejilla de
+  15 minutos (por ejemplo, de 13:15 a 14:00), siempre que la sesión completa quepa en la
+  disponibilidad de ambos.
 - Para cada usuario `u`:
   - Máximo como closer `s_u`, limitado por su saldo disponible.
   - Máximo como lead `b_u`.

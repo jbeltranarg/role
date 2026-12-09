@@ -15,7 +15,7 @@ def candidate_sessions(
 
     Una sesión (closer, lead, inicio) es candidata si:
     - el closer y el lead son personas distintas,
-    - los dos pueden empezar una sesión de 1 hora en esa casilla,
+    - los dos pueden empezar una sesión de 45 minutos en esa casilla,
     - el closer tiene al menos 1 sesión como closer y el lead al menos 1 como lead
       (si no, la candidata sería inútil y solo ralentizaría al solver).
 

@@ -22,7 +22,7 @@ class WeeklyRequest:
     `observer_max` es independiente: `None` también significa "las máximas posibles".
 
     Si closer_max y lead_max son números, su suma no puede superar T (las sesiones
-    de 1 hora que caben en la disponibilidad). Las de observador no cuentan.
+    de 45 minutos que caben en la disponibilidad). Las de observador no cuentan.
     """
 
     user_id: str
@@ -62,4 +62,4 @@ class Session:
 
     closer_id: str
     lead_id: str
-    start: int  # casilla de inicio; la sesión ocupa start, start + 1, start + 2, start + 3
+    start: int  # casilla de inicio; la sesión ocupa start, start + 1 y start + 2

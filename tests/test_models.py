@@ -11,7 +11,7 @@ def make_request(**changes: object) -> WeeklyRequest:
     """Crea una petición válida; `changes` sustituye los campos que se indiquen."""
     values: dict[str, object] = {
         "user_id": "ana",
-        "availability": frozenset(range(40, 56)),  # 16 casillas seguidas: T = 4
+        "availability": frozenset(range(40, 52)),  # 12 casillas seguidas: T = 4
         "closer_max": 2,
         "lead_max": 2,
         "observer_max": 1,
