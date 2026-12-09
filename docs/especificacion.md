@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.7, 9 de diciembre de 2026.
+Versión 0.8, 9 de diciembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -194,16 +194,19 @@ Restricciones:
 - Sesiones como lead de `c` ≤ `b_c`.
 
 Objetivo, por orden de prioridad:
-1. Cumplir el máximo posible de sesiones pedidas como closer.
-2. Cumplir el máximo posible de sesiones pedidas como lead.
-3. Rotación: penalizar repetir pareja. **No es una restricción**: si no hay alternativa, se
+1. Cumplir el máximo posible de sesiones pedidas. Cada sesión tiene exactamente un closer
+   y un lead, así que cubrir sesiones como closer y como lead es el mismo número: por eso
+   no hay prioridad entre los dos roles en este objetivo.
+2. Rotación: penalizar repetir pareja. **No es una restricción**: si no hay alternativa, se
    repite. Penalización con decaimiento: una pareja que coincidió hace `k` semanas penaliza
    `0,5^(k-1)` por cada vez (1 la semana pasada, 0,5 hace dos, 0,25 hace tres…). Se adapta
    sola al tamaño del grupo.
-4. Equidad: si no se pueden cubrir todas las peticiones, se prioriza a quien menos
+3. Equidad: si no se pueden cubrir todas las peticiones, se prioriza a quien menos
    satisfecho ha quedado (menor porcentaje de su petición cubierta, esta semana y en las
    anteriores). **No es una restricción**, es un criterio más: nunca se sacrifica cubrir
-   más sesiones en total.
+   más sesiones en total. Al medir la satisfacción de un usuario, el porcentaje cubierto de
+   sus sesiones como closer pesa más que el de lead, porque el closer es quien practica
+   la venta; el peso exacto se decidirá al implementarla.
 
 Etapa 2, observadores. Variables:
 - `y[o, s]` = 1 si el usuario `o` observa la sesión `s`.

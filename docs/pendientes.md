@@ -12,14 +12,15 @@ Empezar con una versión mínima y ampliar poco a poco. Orden propuesto:
 2. Variables `x[v, c, t]` (1 si `v` vende a `c` empezando en `t`).
 3. Restricciones: nadie en dos sesiones que se solapen (en cualquier rol), sesiones como
    closer ≤ `limits.closer`, como lead ≤ `limits.lead`.
-4. Objetivo: primero cubrir sesiones de closer, después las de lead.
+4. Objetivo: maximizar el número total de sesiones (cubre closer y lead a la vez).
 5. Test con un caso pequeño (por ejemplo, 3 usuarios) y con el resultado conocido.
 6. Más adelante: rotación (penalizar parejas repetidas), equidad, etapa 2 (observadores),
    simulaciones y tiempos.
 
 Decisiones que habrá que tomar al empezar:
-- Cómo expresar las dos prioridades del objetivo (pesos en un solo objetivo, o resolver en
-  dos pasadas).
+- Cómo combinar en el objetivo el número de sesiones, la rotación y la equidad (pesos en
+  un solo objetivo, o resolver en varias pasadas). En la equidad, el porcentaje de closer
+  pesa más que el de lead (peso por decidir).
 - Cómo es el resultado del motor (lista de sesiones, calendario por usuario).
 
 ## Pendientes
@@ -41,5 +42,8 @@ Decisiones que habrá que tomar al empezar:
 - [x] Disponibilidad en casillas de 15 minutos: `can_start` y `max_sessions` (`engine/availability.py`).
 - [x] `User` y `WeeklyRequest`, con validaciones (`engine/models.py`).
 - [x] Límites de sesiones: `split_max_sessions` y `resolve_limits` (`engine/session_limits.py`).
+- [x] Sesiones candidatas: `Session`, `possible_starts` y `candidate_sessions` (paso 1 del motor).
+- [x] Sesiones de 45 minutos (3 casillas) y eliminada la prioridad closer > lead del
+  objetivo (especificación 0.8).
 - [x] Especificación 0.6: reparto de "las máximas posibles", observadores con el tiempo
   sobrante y petición que debe cuadrar con la disponibilidad.
