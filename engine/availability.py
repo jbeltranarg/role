@@ -40,3 +40,12 @@ def max_sessions(available: Set[int]) -> int:
         previous = slot
     total += run_length // SLOTS_PER_SESSION  # el último bloque
     return total
+
+
+def possible_starts(available: Set[int]) -> frozenset[int]:
+    """Todas las casillas en las que podría empezar una sesión de 1 hora.
+
+    Es el resultado de aplicar `can_start` a cada casilla libre. Una sesión nunca
+    cruza el final de la semana, porque no hay casillas libres más allá de la 671.
+    """
+    return frozenset(slot for slot in available if can_start(available, slot))

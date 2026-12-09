@@ -54,3 +54,12 @@ class WeeklyRequest:
                     f"closer_max + lead_max ({self.closer_max + self.lead_max}) "
                     f"supera las sesiones que caben en la disponibilidad ({total})"
                 )
+
+
+@dataclass(frozen=True)
+class Session:
+    """Una sesión de roleplay: un closer, un lead y la casilla en la que empieza."""
+
+    closer_id: str
+    lead_id: str
+    start: int  # casilla de inicio; la sesión ocupa start, start + 1, start + 2, start + 3
