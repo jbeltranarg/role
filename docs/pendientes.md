@@ -4,17 +4,16 @@ Lista viva de tareas que no son del paso actual pero no queremos olvidar.
 Se marca `[x]` al terminar una y se añaden nuevas según aparezcan.
 
 ## Siguiente bloque: ampliar el motor (etapa 1, parejas)
-La versión mínima ya funciona de principio a fin (candidatas, restricciones, objetivo de
-maximizar sesiones, resultado repetible). Falta, por orden:
-1. **Rotación:** penalizar repetir pareja según el historial (en curso).
-2. **Equidad:** priorizar a quien menos satisfecho ha quedado. El porcentaje de closer
-   pesa más que el de lead (peso por decidir).
-3. **Etapa 2:** asignar observadores con el tiempo sobrante.
-4. **Simulaciones y tiempos** (15, 50, 500 usuarios).
+El motor ya funciona de principio a fin en dos pasadas: máximo de sesiones y, entre esas
+soluciones, la que menos repite pareja (resultado repetible). Falta, por orden:
+1. **Etapa 2:** asignar observadores con el tiempo sobrante (en curso).
+2. **Equidad:** priorizar a quien menos satisfecho ha quedado, como tercera pasada. El
+   porcentaje de closer pesa más que el de lead (peso por decidir). Hay que decidir cómo
+   se mide la satisfacción y qué datos del pasado recibe el motor. Valorar con las
+   simulaciones si hace falta de verdad.
+3. **Simulaciones y tiempos** (15, 50, 500 usuarios).
 
 Decisiones que habrá que tomar:
-- Cómo combinar en el objetivo el número de sesiones, la rotación y la equidad (pesos en
-  un solo objetivo, o resolver en varias pasadas).
 - Cómo es el resultado final del motor (lista de sesiones, calendario por usuario).
 
 ## Pendientes
@@ -49,6 +48,8 @@ Decisiones que habrá que tomar:
 - [x] Modelo CP-SAT con restricciones de solape y límites por rol (`engine/model.py`).
 - [x] Objetivo de maximizar sesiones y `solve_matching` con resultados repetibles
   (un hilo y semilla fija).
+- [x] Rotación: `PastMeeting`, pesos por pareja y segunda pasada que minimiza repetir
+  pareja sin quitar sesiones (`engine/rotation.py`, `engine/model.py`).
 - [x] Sesiones de 45 minutos (3 casillas) y eliminada la prioridad closer > lead del
   objetivo (especificación 0.8).
 - [x] Especificación 0.6: reparto de "las máximas posibles", observadores con el tiempo
