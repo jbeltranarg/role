@@ -18,6 +18,10 @@ Decisiones que habrá que tomar:
 - Cómo es el resultado final del motor (lista de sesiones, calendario por usuario).
 
 ## Pendientes
+- [ ] Base de datos (Fase 2): diseñar el historial completo de sesiones (fecha, closer, lead,
+  observador, escenario, resultado). Los no-shows se obtienen del resultado, sin tabla aparte.
+- [ ] Decidir qué resultados cuentan para la rotación (propuesta: solo las sesiones
+  realizadas) y que la app pase al motor solo esas, como lista de `PastMeeting`.
 - [ ] Al medir tiempos, revisar `num_workers = 1` en `solve_matching` (un solo hilo, elegido
   para que los resultados sean repetibles). Se puede subir en producción si hace falta;
   `seed` seguiría sirviendo para las simulaciones.

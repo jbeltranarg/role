@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.8, 9 de diciembre de 2026.
+Versión 0.9, 11 de diciembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -181,7 +181,9 @@ Implementación con OR-Tools, solver CP-SAT.
   - Máximo como lead `b_u`.
   - Máximo como observador `o_u`.
   - Si quiere observador en sus sesiones.
-- Historial de sesiones de semanas anteriores.
+- Historial de semanas anteriores: solo quiénes se juntaron y hace cuántas semanas. La
+  app guarda el detalle completo (sección 14) y decide qué sesiones cuentan para la
+  rotación.
 
 ### Formulación (programación con restricciones / lineal entera)
 Etapa 1, parejas. Variables:
@@ -200,13 +202,20 @@ Objetivo, por orden de prioridad:
 2. Rotación: penalizar repetir pareja. **No es una restricción**: si no hay alternativa, se
    repite. Penalización con decaimiento: una pareja que coincidió hace `k` semanas penaliza
    `0,5^(k-1)` por cada vez (1 la semana pasada, 0,5 hace dos, 0,25 hace tres…). Se adapta
-   sola al tamaño del grupo.
+   sola al tamaño del grupo. Una pareja son las dos personas, sin importar quién fue
+   closer y quién lead. Repetir pareja dentro de la misma semana también se penaliza: la
+   segunda sesión y las siguientes entre las mismas dos personas penalizan 1, como si
+   hubieran coincidido la semana pasada.
 3. Equidad: si no se pueden cubrir todas las peticiones, se prioriza a quien menos
    satisfecho ha quedado (menor porcentaje de su petición cubierta, esta semana y en las
    anteriores). **No es una restricción**, es un criterio más: nunca se sacrifica cubrir
    más sesiones en total. Al medir la satisfacción de un usuario, el porcentaje cubierto de
    sus sesiones como closer pesa más que el de lead, porque el closer es quien practica
    la venta; el peso exacto se decidirá al implementarla.
+
+Los objetivos se resuelven por orden de prioridad: cada uno solo se optimiza entre las
+soluciones que no empeoran los anteriores (por ejemplo, la rotación se optimiza entre las
+soluciones que cubren al menos el máximo de sesiones posible).
 
 Etapa 2, observadores. Variables:
 - `y[o, s]` = 1 si el usuario `o` observa la sesión `s`.
@@ -242,7 +251,8 @@ Reoptimización incremental: recolocar sesiones de forma continua ante no-shows 
 ## 14. Datos que se guardan
 - Usuarios, grupos, disponibilidad y peticiones semanales.
 - **Historial de sesiones** de cada usuario: fecha, rol, compañero, observador, escenario y
-  resultado. Sirve para el motor (rotación) y como registro personal.
+  resultado. Sirve para el motor (rotación) y como registro personal. Los no-shows no
+  tienen registro aparte: se obtienen del resultado de cada sesión.
 - **Ledger** de monedas.
 - **Desacuerdos** en la verificación, por usuario.
 
