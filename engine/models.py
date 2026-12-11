@@ -63,3 +63,22 @@ class Session:
     closer_id: str
     lead_id: str
     start: int  # casilla de inicio; la sesión ocupa start, start + 1 y start + 2
+
+
+@dataclass(frozen=True)
+class PastMeeting:
+    """Dos personas que se juntaron en una sesión de una semana anterior.
+
+    No importa quién fue closer y quién lead: para la rotación, la pareja son las dos
+    personas. La app decide qué sesiones pasadas se le pasan al motor.
+    """
+
+    user_a: str
+    user_b: str
+    weeks_ago: int  # 1 = la semana pasada, 2 = hace dos semanas...
+
+    def __post_init__(self) -> None:
+        if self.user_a == self.user_b:
+            raise ValueError("una pareja necesita dos personas distintas")
+        if self.weeks_ago < 1:
+            raise ValueError("weeks_ago debe ser al menos 1 (1 = la semana pasada)")
