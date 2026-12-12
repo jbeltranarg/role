@@ -68,12 +68,15 @@ def add_equity_terms(
             continue
         done = sum(sessions_of[user])  # sesiones del usuario en cualquier rol
 
-        # Un escalón por cada sesión posible. step[k-1] solo puede valer 1 si el usuario
-        # tiene al menos k sesiones; como el escalón k vale menos que el k-1, al maximizar
-        # se ocupan siempre los primeros.
+        # Un escalón por cada sesión posible. Se ocupan en orden (el 2 solo si está el 1,
+        # etc.) y su número es exactamente el de sesiones del usuario. Así cada valor de
+        # `done` tiene una única combinación de escalones: sin esto, el solver pierde mucho
+        # tiempo probando combinaciones equivalentes (escalón 2 u escalón 3).
         steps = min(requested, len(sessions_of[user]))
         step_variables = [model.new_bool_var(f"step_{user}_{k}") for k in range(1, steps + 1)]
-        model.add(sum(step_variables) <= done)
+        model.add(sum(step_variables) == done)
+        for previous, following in zip(step_variables, step_variables[1:]):
+            model.add(previous >= following)
         for k, step in enumerate(step_variables, start=1):
             stair_terms.append(round(STEP_SCALE / k) * step)
 
