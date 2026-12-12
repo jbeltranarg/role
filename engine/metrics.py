@@ -29,6 +29,7 @@ class WeekMetrics:
 
     # Equidad: cobertura de cada persona (sesiones conseguidas / pedidas, closer y lead
     # juntas), y cómo se reparte entre las personas.
+    user_coverage: dict[str, float]  # cobertura de cada persona que pidió algo
     mean_user_coverage: float | None
     min_user_coverage: float | None
     std_user_coverage: float | None  # 0 = todos igual; más alto = más desigualdad
@@ -93,6 +94,7 @@ def week_metrics(
         lead_coverage=sessions / lead_requested if lead_requested else None,
         observer_coverage=observer_coverage,
         repeat_rate=repeated / sessions if sessions else None,
+        user_coverage=coverage,
         mean_user_coverage=fmean(values) if values else None,
         min_user_coverage=min(values) if values else None,
         std_user_coverage=pstdev(values) if values else None,

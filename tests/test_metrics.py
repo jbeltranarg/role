@@ -64,6 +64,12 @@ def test_partial_coverage_per_role_and_per_user() -> None:
     assert metrics.std_user_coverage == pytest.approx(0.25)
 
 
+def test_the_coverage_of_each_person_is_available() -> None:
+    requests = [req("ana", range(40, 46), closer_max=2), req("luis", range(40, 43), lead_max=1)]
+    metrics = measure(["ana", "luis"], requests)
+    assert metrics.user_coverage == {"ana": 0.5, "luis": 1.0}
+
+
 def test_repeat_rate_counts_pairs_from_the_history() -> None:
     requests = [req("ana", range(40, 43), closer_max=1), req("luis", range(40, 43), lead_max=1)]
     metrics = measure(["ana", "luis"], requests, [PastMeeting("luis", "ana", 3)])
