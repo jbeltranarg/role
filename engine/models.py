@@ -66,6 +66,14 @@ class Session:
 
 
 @dataclass(frozen=True)
+class ScheduledSession:
+    """Una sesión ya decidida, con su observador si lo tiene."""
+
+    session: Session
+    observer_id: str | None = None  # None si no tiene observador
+
+
+@dataclass(frozen=True)
 class PastMeeting:
     """Dos personas que se juntaron en una sesión de una semana anterior.
 

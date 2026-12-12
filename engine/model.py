@@ -113,7 +113,7 @@ def rotation_penalty(
     return cp_model.LinearExpr.sum(terms)
 
 
-def _new_solver(seed: int) -> cp_model.CpSolver:
+def new_solver(seed: int) -> cp_model.CpSolver:
     """Solver repetible: un solo hilo (sin azar por el reparto de hilos) y semilla fija."""
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = 1
@@ -123,7 +123,7 @@ def _new_solver(seed: int) -> cp_model.CpSolver:
 
 def _solve(matching: MatchingModel, seed: int) -> list[Session]:
     """Resuelve el modelo y devuelve las sesiones cuya variable vale 1."""
-    solver = _new_solver(seed)
+    solver = new_solver(seed)
     status = solver.solve(matching.model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         # No debería pasar: no hacer ninguna sesión siempre es una solución válida.
