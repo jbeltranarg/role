@@ -12,8 +12,6 @@ desempates), rotación y observadores con la carga repartida; resultado repetibl
 2. **Simulaciones y tiempos** (15, 50, 500 usuarios). Revisar con ellas la equidad: si las
    sesiones como closer deben pesar más que las de lead en la escalera, y la métrica de
    porcentaje de lo pedido que se consigue.
-3. **Pipeline completo:** una función que encadene límites, candidatas, emparejamiento y
-   observadores, y devuelva el calendario de cada usuario.
 
 Decisiones que habrá que tomar:
 - Cómo es el resultado final del motor (lista de sesiones, calendario por usuario).
@@ -55,6 +53,8 @@ Decisiones que habrá que tomar:
 - [x] Modelo CP-SAT con restricciones de solape y límites por rol (`engine/model.py`).
 - [x] Objetivo de maximizar sesiones y `solve_matching` con resultados repetibles
   (un hilo y semilla fija).
+- [x] Pipeline completo: `run_round` (de las peticiones a las sesiones con observador) y
+  `calendar_for` (calendario de una persona) en `engine/pipeline.py`.
 - [x] Equidad: escalera por usuario (la primera sesión de cualquiera vale más que la
   segunda de cualquiera), con desempates por satisfacción reciente y por lo pedido
   (`engine/equity.py`, `solve_matching` en cinco pasadas; especificación 0.12).

@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.12, 12 de diciembre de 2026.
+Versión 0.13, 12 de diciembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -61,7 +61,8 @@ marketplace donde buscas y reservas tú):
    con un botón para copiarlo y añadirlo a su calendario personal.
 4. Con el calendario, cada uno recibe lo que necesita:
    - **Closer:** la **ficha de producto** completa y la **nota del setter**, con el nombre y
-     el teléfono del lead.
+     el teléfono del lead, y quién le observa si hay observador. El lead no sabe que hay
+     observador (ver sección 11).
    - **Lead:** su **ficha de perfil** (el papel que va a interpretar), las reglas del lead y
      **"Tu contexto"**: lo que sabría un lead real al entrar en la llamada (qué producto es,
      cómo llegó y lo que habló con el setter). La ficha completa del producto (precio,
@@ -261,6 +262,11 @@ Sin límite de sesiones por día: el límite lo marcan la disponibilidad y la pe
 ### Salida
 Calendario de cada usuario: sesiones con fecha y hora en su zona horaria, rol, compañero y
 escenario.
+
+El motor (`run_round`) devuelve la lista completa de sesiones, cada una con su closer,
+su lead, su casilla de inicio y su observador si lo tiene. De ahí se saca el calendario
+de cada persona (`calendar_for`): casilla de inicio, rol y compañero. La fecha y hora en
+la zona horaria del usuario y el escenario los añade la app.
 
 ### Métricas de evaluación (simulaciones)
 - Porcentaje de sesiones pedidas que se cubren, por rol.
