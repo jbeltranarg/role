@@ -4,24 +4,26 @@ Lista viva de tareas que no son del paso actual pero no queremos olvidar.
 Se marca `[x]` al terminar una y se añaden nuevas según aparezcan.
 
 ## Siguiente bloque: ampliar el motor (etapa 1, parejas)
-El motor ya funciona de principio a fin: máximo de sesiones, rotación (resultado
-repetible) y observadores con la carga repartida. Falta, por orden:
-1. **Equidad** (en curso, decisiones ya recogidas en la especificación 0.11): va entre el
-   máximo de sesiones y la rotación. Dos pasadas: subir al peor tratado y luego maximizar
-   la suma de satisfacciones. Hay que reordenar `solve_matching`.
-2. **Rotación de observadores** (no repetir closer): decidir qué cuenta como "haberse
+El motor ya funciona de principio a fin: máximo de sesiones, equidad (escalera con
+desempates), rotación y observadores con la carga repartida; resultado repetible. Falta:
+1. **Rotación de observadores** (no repetir closer): decidir qué cuenta como "haberse
    juntado" para un observador (¿con el closer? el lead ni lo ve) y qué historial recibe
    el motor. Valorar después de las simulaciones.
-3. **Simulaciones y tiempos** (15, 50, 500 usuarios). Ajustar los pesos de la equidad
-   (closer 2, lead 1) y la mezcla del pasado (a partes iguales).
+2. **Simulaciones y tiempos** (15, 50, 500 usuarios). Revisar con ellas la equidad: si las
+   sesiones como closer deben pesar más que las de lead en la escalera, y la métrica de
+   porcentaje de lo pedido que se consigue.
+3. **Pipeline completo:** una función que encadene límites, candidatas, emparejamiento y
+   observadores, y devuelva el calendario de cada usuario.
 
 Decisiones que habrá que tomar:
 - Cómo es el resultado final del motor (lista de sesiones, calendario por usuario).
 
 ## Pendientes
 - [ ] Para la app: calcular la satisfacción reciente de cada usuario (número de 0 a 1 que se
-  pasa al motor). Propuesta: promedio de los porcentajes semanales con decaimiento de la
-  mitad cada semana, ignorando las semanas en que no pidió nada.
+  pasa al motor y que solo sirve para desempatar; sin historial cuenta como 0, así que los
+  usuarios nuevos tienen prioridad). Propuesta: promedio del porcentaje de lo pedido que se
+  consiguió cada semana, con decaimiento de la mitad por semana, ignorando las semanas en
+  que no pidió nada.
 - [ ] Base de datos (Fase 2): diseñar el historial completo de sesiones (fecha, closer, lead,
   observador, escenario, resultado). Los no-shows se obtienen del resultado, sin tabla aparte.
 - [ ] Decidir qué resultados cuentan para la rotación (propuesta: solo las sesiones
@@ -53,6 +55,9 @@ Decisiones que habrá que tomar:
 - [x] Modelo CP-SAT con restricciones de solape y límites por rol (`engine/model.py`).
 - [x] Objetivo de maximizar sesiones y `solve_matching` con resultados repetibles
   (un hilo y semilla fija).
+- [x] Equidad: escalera por usuario (la primera sesión de cualquiera vale más que la
+  segunda de cualquiera), con desempates por satisfacción reciente y por lo pedido
+  (`engine/equity.py`, `solve_matching` en cinco pasadas; especificación 0.12).
 - [x] Etapa 2: `assign_observers` (máximo de observadores y carga repartida) y
   `ScheduledSession` (`engine/observers.py`).
 - [x] Rotación: `PastMeeting`, pesos por pareja y segunda pasada que minimiza repetir
