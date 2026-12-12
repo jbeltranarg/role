@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.9, 11 de diciembre de 2026.
+Versión 0.10, 11 de diciembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -226,7 +226,11 @@ Restricciones:
 - `o` disponible durante toda la sesión y sin otra sesión que se solape.
 - Sesiones observadas por `o` ≤ `o_o`.
 
-Objetivo: maximizar los observadores asignados.
+Objetivo: maximizar los observadores asignados. Entre las asignaciones con el máximo de
+observadores, se elige la que reparte mejor la carga: se minimiza el mayor número de
+sesiones que observa una misma persona (con 5 sesiones y 5 observadores disponibles,
+cada uno observa una). La rotación de observadores (no repetir closer) queda para más
+adelante.
 
 Los observadores solo usan el tiempo que sobra tras la etapa 1: observar es voluntario y
 de menor prioridad que practicar como closer o lead. Quien llena su horario con sesiones

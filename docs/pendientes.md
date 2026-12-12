@@ -6,7 +6,9 @@ Se marca `[x]` al terminar una y se añaden nuevas según aparezcan.
 ## Siguiente bloque: ampliar el motor (etapa 1, parejas)
 El motor ya funciona de principio a fin en dos pasadas: máximo de sesiones y, entre esas
 soluciones, la que menos repite pareja (resultado repetible). Falta, por orden:
-1. **Etapa 2:** asignar observadores con el tiempo sobrante (en curso).
+1. **Rotación de observadores** (no repetir closer): decidir qué cuenta como "haberse
+   juntado" para un observador (¿con el closer? el lead ni lo ve) y qué historial recibe
+   el motor. Valorar después de las simulaciones.
 2. **Equidad:** priorizar a quien menos satisfecho ha quedado, como tercera pasada. El
    porcentaje de closer pesa más que el de lead (peso por decidir). Hay que decidir cómo
    se mide la satisfacción y qué datos del pasado recibe el motor. Valorar con las
@@ -48,6 +50,8 @@ Decisiones que habrá que tomar:
 - [x] Modelo CP-SAT con restricciones de solape y límites por rol (`engine/model.py`).
 - [x] Objetivo de maximizar sesiones y `solve_matching` con resultados repetibles
   (un hilo y semilla fija).
+- [x] Etapa 2: `assign_observers` (máximo de observadores y carga repartida) y
+  `ScheduledSession` (`engine/observers.py`).
 - [x] Rotación: `PastMeeting`, pesos por pareja y segunda pasada que minimiza repetir
   pareja sin quitar sesiones (`engine/rotation.py`, `engine/model.py`).
 - [x] Sesiones de 45 minutos (3 casillas) y eliminada la prioridad closer > lead del
