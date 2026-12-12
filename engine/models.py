@@ -1,6 +1,7 @@
 """Datos de entrada del motor: usuarios y peticiones semanales."""
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from engine.availability import SLOTS_PER_WEEK, max_sessions
 
@@ -71,6 +72,30 @@ class ScheduledSession:
 
     session: Session
     observer_id: str | None = None  # None si no tiene observador
+
+
+class Role(StrEnum):
+    """El papel de una persona en una sesión."""
+
+    CLOSER = "closer"
+    LEAD = "lead"
+    OBSERVER = "observer"
+
+
+@dataclass(frozen=True)
+class CalendarEntry:
+    """Una línea del calendario de una persona.
+
+    `partner_id` es la persona con la que tiene que contactar: el lead para el closer, y
+    el closer para el lead y para el observador. `observer_id` solo se rellena en la
+    entrada del closer: el lead no debe saber que hay un observador (especificación,
+    sección 11) y el observador no necesita saber quién más observa.
+    """
+
+    start: int  # casilla de inicio de la sesión
+    role: Role
+    partner_id: str
+    observer_id: str | None = None
 
 
 @dataclass(frozen=True)
