@@ -1,6 +1,6 @@
 # ROLE: especificación del producto
 
-Versión 0.10, 11 de diciembre de 2026.
+Versión 0.11, 12 de diciembre de 2026.
 
 ## 1. Visión y hoja de ruta
 ROLE quiere ser el sitio de referencia para aprender y practicar ventas: una red social
@@ -199,23 +199,37 @@ Objetivo, por orden de prioridad:
 1. Cumplir el máximo posible de sesiones pedidas. Cada sesión tiene exactamente un closer
    y un lead, así que cubrir sesiones como closer y como lead es el mismo número: por eso
    no hay prioridad entre los dos roles en este objetivo.
-2. Rotación: penalizar repetir pareja. **No es una restricción**: si no hay alternativa, se
+2. Equidad: si no se pueden cubrir todas las peticiones, se prioriza a quien menos
+   satisfecho ha quedado. **No es una restricción**, es un criterio más: nunca se sacrifica
+   cubrir más sesiones en total. Va antes que la rotación: evitar repetir pareja es menos
+   importante que dejar a alguien sin sesiones.
+   - **Satisfacción de un usuario esta semana:** porcentaje de "unidades" conseguidas
+     sobre las pedidas, donde cada sesión como closer cuenta 2 y cada sesión como lead
+     cuenta 1 (el closer es quien practica la venta; los pesos 2 y 1 son una primera
+     propuesta, ajustable con las simulaciones). Lo "pedido" son los límites ya resueltos
+     (limitados por monedas y por la disponibilidad), no el número que escribió el usuario.
+     Quien no pide un rol no se penaliza por él, y quien no pide nada esta semana no se
+     mide.
+   - **Semanas anteriores:** la app pasa al motor, por usuario, un número entre 0 y 1 con
+     su satisfacción reciente (opcional; sin él, cuenta solo esta semana). La satisfacción
+     total es la media a partes iguales entre ese número y la de esta semana. Cómo se
+     calcula el número del pasado (propuesta: promedio con decaimiento de la mitad cada
+     semana) lo decide la app.
+   - **Cómo se optimiza**, en dos pasadas: primero se sube lo máximo posible la
+     satisfacción del usuario peor tratado; después, manteniendo ese mínimo, se maximiza
+     la suma de las satisfacciones de todos.
+3. Rotación: penalizar repetir pareja. **No es una restricción**: si no hay alternativa, se
    repite. Penalización con decaimiento: una pareja que coincidió hace `k` semanas penaliza
    `0,5^(k-1)` por cada vez (1 la semana pasada, 0,5 hace dos, 0,25 hace tres…). Se adapta
    sola al tamaño del grupo. Una pareja son las dos personas, sin importar quién fue
    closer y quién lead. Repetir pareja dentro de la misma semana también se penaliza: la
    segunda sesión y las siguientes entre las mismas dos personas penalizan 1, como si
    hubieran coincidido la semana pasada.
-3. Equidad: si no se pueden cubrir todas las peticiones, se prioriza a quien menos
-   satisfecho ha quedado (menor porcentaje de su petición cubierta, esta semana y en las
-   anteriores). **No es una restricción**, es un criterio más: nunca se sacrifica cubrir
-   más sesiones en total. Al medir la satisfacción de un usuario, el porcentaje cubierto de
-   sus sesiones como closer pesa más que el de lead, porque el closer es quien practica
-   la venta; el peso exacto se decidirá al implementarla.
 
 Los objetivos se resuelven por orden de prioridad: cada uno solo se optimiza entre las
-soluciones que no empeoran los anteriores (por ejemplo, la rotación se optimiza entre las
-soluciones que cubren al menos el máximo de sesiones posible).
+soluciones que no empeoran los anteriores (por ejemplo, la equidad se optimiza entre las
+soluciones que cubren al menos el máximo de sesiones posible, y la rotación entre las que
+además no empeoran la equidad).
 
 Etapa 2, observadores. Variables:
 - `y[o, s]` = 1 si el usuario `o` observa la sesión `s`.

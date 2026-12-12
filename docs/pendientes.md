@@ -4,21 +4,24 @@ Lista viva de tareas que no son del paso actual pero no queremos olvidar.
 Se marca `[x]` al terminar una y se añaden nuevas según aparezcan.
 
 ## Siguiente bloque: ampliar el motor (etapa 1, parejas)
-El motor ya funciona de principio a fin en dos pasadas: máximo de sesiones y, entre esas
-soluciones, la que menos repite pareja (resultado repetible). Falta, por orden:
-1. **Rotación de observadores** (no repetir closer): decidir qué cuenta como "haberse
+El motor ya funciona de principio a fin: máximo de sesiones, rotación (resultado
+repetible) y observadores con la carga repartida. Falta, por orden:
+1. **Equidad** (en curso, decisiones ya recogidas en la especificación 0.11): va entre el
+   máximo de sesiones y la rotación. Dos pasadas: subir al peor tratado y luego maximizar
+   la suma de satisfacciones. Hay que reordenar `solve_matching`.
+2. **Rotación de observadores** (no repetir closer): decidir qué cuenta como "haberse
    juntado" para un observador (¿con el closer? el lead ni lo ve) y qué historial recibe
    el motor. Valorar después de las simulaciones.
-2. **Equidad:** priorizar a quien menos satisfecho ha quedado, como tercera pasada. El
-   porcentaje de closer pesa más que el de lead (peso por decidir). Hay que decidir cómo
-   se mide la satisfacción y qué datos del pasado recibe el motor. Valorar con las
-   simulaciones si hace falta de verdad.
-3. **Simulaciones y tiempos** (15, 50, 500 usuarios).
+3. **Simulaciones y tiempos** (15, 50, 500 usuarios). Ajustar los pesos de la equidad
+   (closer 2, lead 1) y la mezcla del pasado (a partes iguales).
 
 Decisiones que habrá que tomar:
 - Cómo es el resultado final del motor (lista de sesiones, calendario por usuario).
 
 ## Pendientes
+- [ ] Para la app: calcular la satisfacción reciente de cada usuario (número de 0 a 1 que se
+  pasa al motor). Propuesta: promedio de los porcentajes semanales con decaimiento de la
+  mitad cada semana, ignorando las semanas en que no pidió nada.
 - [ ] Base de datos (Fase 2): diseñar el historial completo de sesiones (fecha, closer, lead,
   observador, escenario, resultado). Los no-shows se obtienen del resultado, sin tabla aparte.
 - [ ] Decidir qué resultados cuentan para la rotación (propuesta: solo las sesiones
