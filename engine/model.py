@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from ortools.sat.python import cp_model
 
 from engine.availability import SLOTS_PER_SESSION
+from engine.equity import add_equity_terms
 from engine.models import PastMeeting, Session
 from engine.rotation import ROTATION_SCALE, pair_key, rotation_weights
 from engine.session_limits import SessionLimits
@@ -37,7 +38,7 @@ def build_model(
 
     Objetivo: maximizar el número total de sesiones. Cada sesión tiene un closer y un
     lead, así que esto cubre a la vez las sesiones pedidas como closer y como lead.
-    La rotación se optimiza después, en una segunda pasada (ver `solve_matching`).
+    La equidad y la rotación se optimizan después (ver `solve_matching`).
     """
     model = cp_model.CpModel()
     variables = [
@@ -121,13 +122,18 @@ def new_solver(seed: int) -> cp_model.CpSolver:
     return solver
 
 
-def _solve(matching: MatchingModel, seed: int) -> list[Session]:
-    """Resuelve el modelo y devuelve las sesiones cuya variable vale 1."""
+def _run(matching: MatchingModel, seed: int) -> cp_model.CpSolver:
+    """Resuelve el modelo tal como está ahora y devuelve el solver con la solución."""
     solver = new_solver(seed)
     status = solver.solve(matching.model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         # No debería pasar: no hacer ninguna sesión siempre es una solución válida.
         raise RuntimeError(f"el solver no encontró solución (estado {status})")
+    return solver
+
+
+def _chosen(matching: MatchingModel, solver: cp_model.CpSolver) -> list[Session]:
+    """Las sesiones cuya variable vale 1 en la solución del solver."""
     return [
         session
         for session, variable in zip(matching.sessions, matching.variables)
@@ -139,24 +145,53 @@ def solve_matching(
     sessions: Sequence[Session],
     limits: Mapping[str, SessionLimits],
     history: Iterable[PastMeeting] = (),
+    past_satisfaction: Mapping[str, float] | None = None,
     seed: int = 0,
 ) -> list[Session]:
-    """Resuelve el emparejamiento en dos pasadas y devuelve las sesiones elegidas.
+    """Resuelve el emparejamiento por pasadas y devuelve las sesiones elegidas.
 
-    1. Primera pasada: el máximo número de sesiones posible, `N`.
-    2. Segunda pasada: entre las soluciones con al menos `N` sesiones, la que menos
-       penaliza repetir pareja. La rotación nunca quita sesiones.
+    Por orden de prioridad (especificación, sección 13). Tras cada pasada se añade al
+    modelo la regla "no empeorar lo conseguido" y se pasa al siguiente objetivo:
+    1. El máximo número de sesiones.
+    2. Equidad: la escalera (la primera sesión de cualquiera vale más que la segunda).
+    3. Equidad, desempate 1: prioridad a quien peor lo ha pasado recientemente.
+    4. Equidad, desempate 2: prioridad a quien pidió más sesiones.
+    5. Rotación: minimizar la penalización por repetir pareja (`history` son las
+       parejas de semanas anteriores).
+
+    `past_satisfaction` es opcional: la satisfacción reciente de cada usuario (de 0 a 1).
+    Un usuario que no aparece cuenta como 0 (usuario nuevo): tiene prioridad en los empates.
 
     El resultado es repetible: con un solo hilo de cálculo y una semilla fija, el mismo
     problema da siempre la misma solución, aunque haya varias igual de buenas.
     """
+    past = dict(past_satisfaction or {})
+    for user, value in past.items():
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"la satisfacción reciente de {user} debe estar entre 0 y 1")
+
     if not sessions:
         return []
 
-    best_count = len(_solve(build_model(sessions, limits), seed))
+    matching = build_model(sessions, limits)
+    model = matching.model
 
-    second = build_model(sessions, limits)
-    penalty = rotation_penalty(second, rotation_weights(history))
-    second.model.add(sum(second.variables) >= best_count)
-    second.model.minimize(penalty)  # sustituye al objetivo de la primera pasada
-    return _solve(second, seed)
+    # 1. Máximo de sesiones.
+    solver = _run(matching, seed)
+    model.add(sum(matching.variables) >= len(_chosen(matching, solver)))
+
+    # 2, 3 y 4. Equidad: la escalera y, después, sus dos desempates.
+    equity = add_equity_terms(model, matching.sessions, matching.variables, limits, past)
+    if equity is not None:
+        for objective in (
+            equity.stair_value,
+            equity.past_priority,
+            equity.requested_priority,
+        ):
+            model.maximize(objective)
+            solver = _run(matching, seed)
+            model.add(objective >= solver.value(objective))
+
+    # 5. Rotación.
+    model.minimize(rotation_penalty(matching, rotation_weights(history)))
+    return _chosen(matching, _run(matching, seed))
